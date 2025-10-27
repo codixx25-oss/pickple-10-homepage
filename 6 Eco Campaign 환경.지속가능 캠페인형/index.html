@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eco Campaign - 우리의 지구를 위하여</title>
+    <style>
+      /* * ----------------------------------------
+         * 1. 기본 설정 및 톤앤매너 (CSS 변수)
+         * ----------------------------------------
+         */
+      :root {
+        --color-green: #4a6a52; /* 메인 그린 */
+        --color-ivory: #f5f5dc; /* 아이보리 배경 */
+        --color-mono-dark: #333333; /* 어두운 텍스트 */
+        --color-mono-light: #f9f9f9; /* 밝은 배경 */
+        --color-mono-medium: #777777; /* 중간 텍스트 */
+      }
+
+      /* 스크롤을 부드럽게 */
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--color-mono-dark);
+        background-color: var(--color-ivory);
+        /* 사용자가 10000px를 요청 -> 매우 긴 스크롤 페이지를 의미. 
+               실제 10000px 고정값 대신, 각 섹션의 높이를 100vh로 설정하여
+               콘텐츠가 가득 찬 긴 스크롤 페이지를 구현합니다. */
+      }
+
+      /* * ----------------------------------------
+         * 2. 헤더 네비게이션
+         * ----------------------------------------
+         */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+        padding: 15px 5%;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      header .logo {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--color-green);
+      }
+
+      header nav a {
+        margin-left: 20px;
+        text-decoration: none;
+        color: var(--color-mono-dark);
+        font-weight: 500;
+        transition: color 0.3s ease;
+      }
+
+      header nav a:hover {
+        color: var(--color-green);
+      }
+
+      /* * ----------------------------------------
+         * 3. 공통 섹션 스타일
+         * ----------------------------------------
+         */
+      section {
+        /* 각 섹션이 최소 화면 높이를 갖도록 하여 긴 스크롤 유도 */
+        min-height: 100vh;
+        padding: 140px 10%; /* 헤더 높이(약 70px) + 상단 여백 고려 */
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+
+      /* 섹션 제목 스타일 */
+      h1 {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        color: var(--color-green);
+      }
+
+      h2 {
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+        font-weight: 600;
+      }
+
+      p {
+        font-size: 1.1rem;
+        max-width: 800px;
+        margin-bottom: 30px;
+        color: var(--color-mono-medium);
+      }
+
+      /* * ----------------------------------------
+         * 4. [Problem] 섹션 (패럴랙스 키워드 적용)
+         * ----------------------------------------
+         */
+      #problem {
+        /* [키워드 구현] parallax background */
+        /* Unsplash에서 'pollution' 관련 이미지 사용 */
+        background-image: url("https://images.unsplash.com/photo-1611270418597-a6c77f4b7271?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=698");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed; /* 패럴랙스 스크롤 효과 */
+        color: white;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      #problem h1 {
+        color: white;
+        font-size: 4.5rem;
+      }
+
+      #problem p {
+        color: #eee;
+        font-size: 1.5rem;
+      }
+
+      /* 스크롤 다운 아이콘 */
+      .scroll-down {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        font-size: 2rem;
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        40% {
+          transform: translateX(-50%) translateY(-20px);
+        }
+        60% {
+          transform: translateX(-50%) translateY(-10px);
+        }
+      }
+
+      /* * ----------------------------------------
+         * 5. [Vision] 섹션
+         * ----------------------------------------
+         */
+      #vision {
+        background-color: var(--color-mono-light);
+      }
+
+      .vision-grid {
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+        gap: 30px;
+        margin-top: 50px;
+      }
+
+      .vision-item {
+        flex-basis: 30%;
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #eee;
+      }
+
+      .vision-item .icon {
+        font-size: 3rem;
+        color: var(--color-green);
+        margin-bottom: 20px;
+      }
+
+      .vision-item h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        color: var(--color-mono-dark);
+      }
+
+      /* * ----------------------------------------
+         * 6. [Project] 섹션 (타임라인 키워드 적용)
+         * ----------------------------------------
+         */
+      #project {
+        background-color: var(--color-green);
+        color: var(--color-ivory);
+      }
+
+      #project h2 {
+        color: white;
+      }
+
+      #project p {
+        color: #888;
+      }
+
+      /* [키워드 구현] timeline section */
+      .timeline {
+        position: relative;
+        max-width: 1000px;
+        width: 100%;
+        margin: 50px auto;
+        padding: 20px 0;
+      }
+
+      /* 타임라인 중앙선 */
+      .timeline::after {
+        content: "";
+        position: absolute;
+        width: 4px;
+        background-color: rgba(245, 245, 220, 0.5); /* Ivory 반투명 */
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        margin-left: -2px;
+      }
+
+      .timeline-item {
+        padding: 10px 40px;
+        position: relative;
+        background-color: inherit;
+        width: 50%;
+        box-sizing: border-box;
+      }
+
+      /* 타임라인 원형 점 */
+      .timeline-item::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        right: -10px;
+        background-color: white;
+        border: 4px solid var(--color-green);
+        top: 30px;
+        border-radius: 50%;
+        z-index: 1;
+      }
+
+      /* 왼쪽 아이템 */
+      .timeline-item:nth-child(odd) {
+        left: 0;
+        text-align: right;
+        padding-right: 30px;
+      }
+
+      .timeline-item:nth-child(odd)::after {
+        right: -10px; /* (20/2) */
+      }
+
+      /* 오른쪽 아이템 */
+      .timeline-item:nth-child(even) {
+        left: 50%;
+        text-align: left;
+        padding-left: 30px;
+      }
+
+      .timeline-item:nth-child(even)::after {
+        left: -10px;
+      }
+
+      .timeline-content {
+        padding: 20px 30px;
+        background-color: var(--color-mono-light);
+        color: var(--color-mono-dark);
+        position: relative;
+        border-radius: 8px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .timeline-content h3 {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: var(--color-green);
+        margin-top: 0;
+      }
+
+      .timeline-content p {
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        color: var(--color-mono-medium);
+      }
+
+      /* * ----------------------------------------
+         * 7. [Action] 섹션 (참여방법)
+         * ----------------------------------------
+         */
+      #action {
+        background-color: var(--color-ivory);
+      }
+
+      .action-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        width: 100%;
+      }
+
+      .action-card {
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+        width: 300px;
+        padding: 30px;
+        box-sizing: border-box;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .action-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .action-card .icon {
+        font-size: 2.5rem;
+        color: var(--color-green);
+        margin-bottom: 15px;
+      }
+
+      .action-card h3 {
+        font-size: 1.4rem;
+        margin-bottom: 10px;
+      }
+
+      .action-card p {
+        font-size: 1rem;
+        margin-bottom: 0;
+      }
+
+      /* * ----------------------------------------
+         * 8. [Donate] 섹션 (후원링크, 패럴랙스)
+         * ----------------------------------------
+         */
+      #donate {
+        /* [키워드 구현] parallax background */
+        /* Unsplash에서 'nature' 또는 'forest' 관련 이미지 사용 */
+        background-image: url("https://images.unsplash.com/photo-1519821172144-4f87d85de2a1?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=684");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      #donate h2 {
+        color: white;
+      }
+
+      #donate p {
+        font-size: 1.2rem;
+        color: #eee;
+      }
+
+      .donate-button {
+        display: inline-block;
+        background-color: var(--color-green);
+        color: white;
+        padding: 20px 40px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        text-decoration: none;
+        border-radius: 50px;
+        margin-top: 30px;
+        border: 2px solid white;
+        transition: background-color 0.3s ease, transform 0.3s ease;
+      }
+
+      .donate-button:hover {
+        background-color: rgba(255, 255, 255, 0.9);
+        color: var(--color-green);
+        transform: scale(1.05);
+      }
+
+      /* * ----------------------------------------
+         * 9. Footer
+         * ----------------------------------------
+         */
+      footer {
+        text-align: center;
+        padding: 40px 5%;
+        background-color: var(--color-mono-dark);
+        color: var(--color-mono-light);
+      }
+
+      /* * ----------------------------------------
+         * 10. 반응형 웹 디자인
+         * ----------------------------------------
+         */
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.5rem;
+        }
+        h2 {
+          font-size: 2rem;
+        }
+        #problem h1 {
+          font-size: 3rem;
+        }
+        #problem p {
+          font-size: 1.2rem;
+        }
+
+        header {
+          flex-direction: column;
+          padding: 10px;
+        }
+        header nav {
+          margin-top: 10px;
+        }
+        header nav a {
+          margin: 0 8px;
+        }
+
+        section {
+          padding: 120px 5%;
+        }
+
+        /* Vision 그리드 세로 정렬 */
+        .vision-grid {
+          flex-direction: column;
+        }
+
+        /* 타임라인 한 줄로 정렬 */
+        .timeline::after {
+          left: 31px;
+        }
+        .timeline-item {
+          width: 100%;
+          padding-left: 70px;
+          padding-right: 25px;
+        }
+        .timeline-item:nth-child(odd) {
+          left: 0;
+          text-align: left;
+        }
+        .timeline-item:nth-child(even) {
+          left: 0;
+          text-align: left;
+          padding-left: 70px;
+        }
+        .timeline-item::after {
+          left: 21px; /* 31px (중앙선) - 10px (원 너비의 반) */
+        }
+
+        /* Action 그리드 한 줄로 정렬 */
+        .action-card {
+          width: 100%;
+          max-width: 350px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">Eco Campaign</div>
+      <nav>
+        <a href="#problem">Problem</a>
+        <a href="#vision">Vision</a>
+        <a href="#project">Project</a>
+        <a href="#action">Action</a>
+        <a href="#donate">Donate</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="problem">
+        <h1>우리의 지구가 아파하고 있습니다</h1>
+        <p>
+          기후 변화, 플라스틱 오염, 숲의 파괴... 더 이상 외면할 수 없는
+          현실입니다.
+        </p>
+        <a href="#vision" class="scroll-down" aria-label="Scroll down">
+          <span>&darr;</span>
+        </a>
+      </section>
+
+      <section id="vision">
+        <h2>우리의 비전: 지속가능한 공존</h2>
+        <p>우리는 인간과 자연이 조화롭게 공존하는 깨끗한 미래를 꿈꿉니다.</p>
+        <div class="vision-grid">
+          <div class="vision-item">
+            <div class="icon">🌍</div>
+            <h3>깨끗한 지구</h3>
+            <p>미세 플라스틱과 탄소 배출이 없는 푸른 지구를 만듭니다.</p>
+          </div>
+          <div class="vision-item">
+            <div class="icon">🌳</div>
+            <h3>풍요로운 숲</h3>
+            <p>파괴된 숲을 복원하고 생물 다양성을 보존합니다.</p>
+          </div>
+          <div class="vision-item">
+            <div class="icon">♻️</div>
+            <h3>순환하는 자원</h3>
+            <p>
+              쓰레기를 줄이고, 모든 자원이 다시 쓰이는 순환 경제를 이룹니다.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="project">
+        <h2>우리의 발자취와 계획</h2>
+        <p>작은 실천에서 시작하여 큰 변화를 만들기 위한 로드맵입니다.</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-content">
+              <h3>Phase 1: 인식 개선</h3>
+              <p>
+                SNS 챌린지 및 교육 프로그램을 통해 환경 문제의 심각성을
+                알립니다. (2024년)
+              </p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-content">
+              <h3>Phase 2: 현장 활동</h3>
+              <p>
+                전국 주요 해변과 숲에서 플로깅 및 나무 심기 캠페인을 전개합니다.
+                (2025년 1분기)
+              </p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-content">
+              <h3>Phase 3: 정책 제안</h3>
+              <p>
+                기업 및 정부를 대상으로 친환경 정책과 자원 순환 시스템 도입을
+                촉구합니다. (2025년 3분기)
+              </p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-content">
+              <h3>Phase 4: 글로벌 확산</h3>
+              <p>
+                국제 환경 단체와 연대하여 글로벌 캠페인으로 확장합니다. (2026년)
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="action">
+        <h2>함께 행동해주세요</h2>
+        <p>변화를 만드는 가장 강력한 힘은 바로 당신의 참여입니다.</p>
+
+        <div class="action-grid">
+          <div class="action-card">
+            <div class="icon">🙌</div>
+            <h3>자원봉사 참여</h3>
+            <p>나무 심기, 해변 정화 활동에 직접 참여하여 힘을 보태주세요.</p>
+          </div>
+          <div class="action-card">
+            <div class="icon">📣</div>
+            <h3>목소리 내기</h3>
+            <p>SNS에 캠페인을 공유하고, 환경 보호 서명에 동참해주세요.</p>
+          </div>
+          <div class="action-card">
+            <div class="icon">💡</div>
+            <h3>일상 속 실천</h3>
+            <p>텀블러 사용, 대중교통 이용 등 작은 습관부터 바꿔주세요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="donate">
+        <h2>푸른 지구를 위한 후원</h2>
+        <p>
+          당신의 소중한 후원금은 지구를 되살리는 활동에 투명하게 사용됩니다.
+        </p>
+        <a href="#" class="donate-button">지금 후원하기</a>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2025 Eco Campaign. All rights reserved.</p>
+    </footer>
+  </body>
+</html>

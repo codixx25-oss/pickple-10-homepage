@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game & Character Studio (CODIX)</title>
+
+    <style>
+      /* 1. 글로벌 및 색상 변수 정의 */
+      :root {
+        --color-primary: #ff3b3b; /* 비비드 레드 */
+        --color-secondary: #00a9ff; /* 비비드 블루 */
+        --color-accent: #fff700; /* 비비드 옐로우 */
+        --color-bg: #1a1a1a;
+        --color-text: #ffffff;
+        --color-card-bg: #2c2c2c;
+        --border-radius-round: 30px; /* 둥근 UI */
+        --border-radius-pill: 100px; /* 둥근 버튼 */
+      }
+
+      /* 2. 기본 리셋 및 폰트 설정 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        line-height: 1.6;
+        /* 마우스 인터랙션을 위해 기본 커서 숨김 */
+        cursor: none;
+        overflow-x: hidden;
+      }
+
+      /* 3. 마우스 인터랙션용 커스텀 포인터 */
+      .cursor-orb {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 30px;
+        height: 30px;
+        border: 2px solid var(--color-secondary);
+        border-radius: 50%;
+        pointer-events: none; /* 클릭 방해 안 함 */
+        transform: translate(-50%, -50%);
+        transition: width 0.2s ease, height 0.2s ease,
+          background-color 0.2s ease, opacity 0.2s ease;
+        z-index: 9999;
+        opacity: 0.7;
+      }
+
+      /* 링크나 버튼에 호버 시 커서 스타일 변경 */
+      body:has(a:hover, button:hover) .cursor-orb {
+        width: 50px;
+        height: 50px;
+        background-color: rgba(0, 169, 255, 0.3);
+        opacity: 1;
+      }
+
+      /* 4. 네비게이션 (핵심 구조 링크) */
+      nav {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: rgba(44, 44, 44, 0.8);
+        backdrop-filter: blur(10px);
+        border-radius: var(--border-radius-pill);
+        padding: 10px;
+        z-index: 1000;
+      }
+
+      nav ul {
+        list-style: none;
+        display: flex;
+        gap: 15px;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: var(--color-text);
+        font-weight: bold;
+        padding: 5px 15px;
+        border-radius: var(--border-radius-pill);
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      nav a:hover {
+        background-color: var(--color-primary);
+        color: var(--color-text);
+      }
+
+      /* 5. 공통 섹션 스타일 */
+      section {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 100px 40px;
+        border-bottom: 2px solid var(--color-card-bg);
+        text-align: center;
+        overflow: hidden; /* 애니메이션을 위해 */
+      }
+
+      section h1 {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        color: var(--color-primary);
+        font-weight: 900;
+      }
+
+      section h2 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+        color: var(--color-secondary);
+      }
+
+      section p {
+        font-size: 1.2rem;
+        max-width: 700px;
+        margin-bottom: 30px;
+      }
+
+      /* 공통 둥근 버튼 스타일 */
+      .btn {
+        display: inline-block;
+        background-color: var(--color-primary);
+        color: var(--color-text);
+        padding: 15px 40px;
+        border-radius: var(--border-radius-pill);
+        text-decoration: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: transform 0.3s ease, background-color 0.3s ease;
+      }
+
+      .btn:hover {
+        transform: scale(1.05);
+        background-color: var(--color-secondary);
+      }
+
+      /* 6. 개별 섹션 스타일 */
+
+      /* Intro Motion */
+      #intro {
+        background: linear-gradient(
+            rgba(26, 26, 26, 0.8),
+            rgba(26, 26, 26, 0.8)
+          ),
+          url("https://images.unsplash.com/photo-1754344892971-aa4e6215e031?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=627")
+            no-repeat center center/cover;
+      }
+      #intro h1 {
+        color: var(--color-text);
+        font-size: 5rem;
+        /* 간단한 다이내믹 모션 (등장) */
+        animation: fadeInDown 1s ease-out;
+      }
+      #intro p {
+        font-size: 1.5rem;
+        color: var(--color-accent);
+        animation: fadeInUp 1s ease-out 0.5s;
+        animation-fill-mode: backwards; /* 애니메이션 시작 전 숨김 */
+      }
+
+      /* Character */
+      .character-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        margin-top: 40px;
+      }
+      .char-card {
+        background-color: var(--color-card-bg);
+        border-radius: var(--border-radius-round); /* 둥근 UI */
+        overflow: hidden;
+        width: 300px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease;
+      }
+      .char-card:hover {
+        transform: translateY(-10px);
+      }
+      .char-card img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+      }
+      .char-card-content {
+        padding: 20px;
+      }
+      .char-card h3 {
+        font-size: 1.8rem;
+        color: var(--color-accent);
+        margin-bottom: 10px;
+      }
+
+      /* Story */
+      #story {
+        background-color: var(--color-card-bg);
+      }
+      #story .story-content {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        max-width: 1200px;
+      }
+      #story img {
+        width: 50%;
+        max-width: 500px;
+        border-radius: var(--border-radius-round); /* 둥근 UI */
+        object-fit: cover;
+      }
+      #story .story-text {
+        text-align: left;
+      }
+
+      /* Download */
+      #download {
+        background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+          url("https://plus.unsplash.com/premium_photo-1683120683514-265c11aa0567?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=735")
+            no-repeat center center/cover;
+      }
+      #download h2 {
+        color: var(--color-accent);
+      }
+
+      /* SNS */
+      #sns {
+        background-color: var(--color-bg);
+        border-bottom: none;
+      }
+      .sns-links {
+        display: flex;
+        gap: 30px;
+        margin-top: 30px;
+      }
+      .sns-links a {
+        font-size: 3rem; /* 아이콘 크기 대신 텍스트로 대체 */
+        color: var(--color-text);
+        text-decoration: none;
+        transition: color 0.3s ease, transform 0.3s ease;
+      }
+      .sns-links a:hover {
+        color: var(--color-primary);
+        transform: scale(1.2);
+      }
+
+      /* 7. 스크롤 애니메이션 클래스 */
+      .reveal {
+        opacity: 0;
+        transform: translateY(50px);
+        transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* 8. 키프레임 애니메이션 (Intro용) */
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* 9. 반응형 웹 */
+      @media (max-width: 768px) {
+        section h1 {
+          font-size: 3rem;
+        }
+        section h2 {
+          font-size: 2rem;
+        }
+        #story .story-content {
+          flex-direction: column;
+        }
+        #story img {
+          width: 100%;
+        }
+        nav {
+          width: 100%;
+          top: 0;
+          right: 0;
+          border-radius: 0;
+        }
+        nav ul {
+          justify-content: center;
+        }
+        .cursor-orb {
+          display: none; /* 모바일에서는 커스텀 커서 숨김 */
+        }
+        body {
+          cursor: auto; /* 기본 커서 보임 */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cursor-orb"></div>
+
+    <nav>
+      <ul>
+        <li><a href="#intro">Intro</a></li>
+        <li><a href="#character">Character</a></li>
+        <li><a href="#story">Story</a></li>
+        <li><a href="#download">Download</a></li>
+        <li><a href="#sns">SNS</a></li>
+      </ul>
+    </nav>
+
+    <section id="intro">
+      <h1>DYNAMIC & VIVID</h1>
+      <p>컬러풀한 모션으로 살아 움직이는 캐릭터 스튜디오</p>
+    </section>
+
+    <section id="character" class="reveal">
+      <h2>Our Characters</h2>
+      <p>개성 넘치는 스튜디오의 캐릭터들을 만나보세요.</p>
+      <div class="character-grid">
+        <div class="char-card reveal">
+          <img
+            src="https://images.unsplash.com/photo-1546778316-dfda79f1c84e?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=1170"
+            alt="캐릭터 1"
+          />
+          <div class="char-card-content">
+            <h3>'블립' (Bleep)</h3>
+            <p>장난꾸러기 외계인 블립! 언제나 즐거운 사고를 칩니다.</p>
+          </div>
+        </div>
+        <div class="char-card reveal">
+          <img
+            src="https://plus.unsplash.com/premium_photo-1756139722495-5eab51eb956a?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=713"
+            alt="캐릭터 2"
+          />
+          <div class="char-card-content">
+            <h3>'기어' (Gear)</h3>
+            <p>마음 따뜻한 로봇 기어. 무엇이든 고쳐주는 만능 재주꾼.</p>
+          </div>
+        </div>
+        <div class="char-card reveal">
+          <img
+            src="https://plus.unsplash.com/premium_photo-1720503599507-d20f68571beb?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=995"
+            alt="캐릭터 3"
+          />
+          <div class="char-card-content">
+            <h3>'퍼즈' (Fuzz)</h3>
+            <p>수줍음 많은 털뭉치 몬스터. 사실은 엄청난 힘을 숨기고 있어요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="reveal">
+      <h2>Game Story</h2>
+      <p>캐릭터들이 펼치는 흥미진진한 모험의 세계</p>
+      <div class="story-content reveal">
+        <img
+          src="https://images.unsplash.com/photo-1698512475067-74ed7c956c8d?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=687"
+          alt="게임 세계관"
+        />
+        <div class="story-text">
+          <h3>신비의 숲과 크리스탈</h3>
+          <p>
+            먼 옛날, 세상의 균형을 지키는 '생명의 크리스탈'이 어둠의 세력에 의해
+            조각났습니다. 블립, 기어, 퍼즈는 흩어진 크리스탈 조각을 모아 신비의
+            숲을 되살리기 위한 위대한 모험을 떠나게 됩니다.
+          </p>
+          <a
+            href="#"
+            class="btn"
+            style="background-color: var(--color-secondary); margin-top: 20px"
+            >스토리 더보기</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="reveal">
+      <h2>Get The Game</h2>
+      <p>지금 바로 다운로드하고 모험에 동참하세요!</p>
+      <a href="#" class="btn">DOWNLOAD NOW</a>
+    </section>
+
+    <section id="sns" class="reveal">
+      <h2>Follow Us</h2>
+      <p>스튜디오의 최신 소식을 가장 빠르게 받아보세요.</p>
+      <div class="sns-links">
+        <a href="#" title="Twitter">T</a>
+        <a href="#" title="Instagram">I</a>
+        <a href="#" title="YouTube">Y</a>
+        <a href="#" title="Facebook">F</a>
+      </div>
+    </section>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // --- 1. 마우스 인터랙션 (커스텀 포인터) ---
+        const cursorOrb = document.querySelector(".cursor-orb");
+
+        document.addEventListener("mousemove", (e) => {
+          // 마우스 위치를 실시간으로 CSS 변수에 전달 (CSS에서 사용 가능)
+          // requestAnimationFrame을 사용하면 더 부드럽게 최적화 가능
+          cursorOrb.style.left = e.clientX + "px";
+          cursorOrb.style.top = e.clientY + "px";
+        });
+
+        // --- 2. 다이내믹 모션 (스크롤 시 등장) ---
+        const revealElements = document.querySelectorAll(".reveal");
+
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                // 한 번 나타난 요소는 다시 관찰하지 않음
+                // revealObserver.unobserve(entry.target);
+              } else {
+                // 화면 밖으로 나가면 다시 숨기려면 아래 주석 해제
+                // entry.target.classList.remove('visible');
+              }
+            });
+          },
+          {
+            threshold: 0.1, // 요소가 10% 보였을 때 실행
+          }
+        );
+
+        revealElements.forEach((el) => {
+          revealObserver.observe(el);
+        });
+
+        // --- 3. (참고) Canvas Animation Placeholder ---
+        /*
+            const introSection = document.getElementById('intro');
+            const canvas = document.createElement('canvas');
+            introSection.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            
+            // ... 여기에 복잡한 캔버스 애니메이션 로직 (파티클, 3D 등) 추가 ...
+            console.log('Canvas Animation이 이 영역에 구현될 수 있습니다.');
+            */
+      });
+    </script>
+  </body>
+</html>

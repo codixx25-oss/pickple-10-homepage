@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>카페, 우리 동네 (Our Local Mood)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- 1. 글로벌 및 기본 설정 --- */
+      :root {
+        /* 톤앤매너: 브라운·라떼톤 */
+        --color-bg: #fdfbf5; /* 매우 연한 라떼 (배경) */
+        --color-primary: #8d6e63; /* 딥 브라운 (포인트) */
+        --color-secondary: #d7ccc8; /* 라이트 브라운 (보조) */
+        --color-text: #4e342e; /* 다크 브라운 (기본 텍스트) */
+        --color-white: #ffffff;
+
+        /* 폰트 설정 */
+        --font-main: "Gowun Dodum", sans-serif;
+        --font-heading: "Nanum Myeongjo", serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-main);
+        color: var(--color-text);
+        background-color: var(--color-bg);
+        line-height: 1.8;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+
+      p {
+        margin-bottom: 1.5rem;
+      }
+
+      section {
+        padding: 6rem 2rem;
+        max-width: 1100px;
+        margin: 0 auto;
+        overflow: hidden; /* 섹션 간의 여백 확보 */
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      /* --- 2. 네비게이션 (핵심구조 기반) --- */
+      nav {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background-color: rgba(
+          253,
+          251,
+          245,
+          0.9
+        ); /* var(--color-bg)의 반투명 버전 */
+        backdrop-filter: blur(5px);
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        border-bottom: 1px solid var(--color-secondary);
+      }
+
+      nav a {
+        font-family: var(--font-main);
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--color-primary);
+        margin: 0 1.5rem;
+        font-size: 0.9rem;
+        transition: color 0.3s;
+      }
+
+      nav a:hover {
+        color: var(--color-text);
+      }
+
+      /* --- 3. Welcome (환영) --- */
+      #welcome {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 0; /* 섹션 기본 패딩 제거 */
+        max-width: none; /* 섹션 기본 너비 제거 */
+
+        /* Unsplash 이미지 배경 */
+        background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
+          url("https://images.unsplash.com/photo-1509042239860-f550ce710b93?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=687");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed; /* 배경 이미지 고정 효과 */
+        color: var(--color-white);
+      }
+
+      #welcome h1 {
+        font-size: 3.5rem;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        font-weight: 700;
+      }
+
+      #welcome p {
+        font-size: 1.25rem;
+        font-family: var(--font-main);
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      /* --- 4. Story (스크롤 스토리텔링) --- */
+      #story {
+        text-align: center;
+        padding-bottom: 10rem; /* 다음 섹션과의 여유 */
+      }
+
+      /* 스크롤 스토리텔링을 위한 요소 */
+      .story-content {
+        opacity: 0; /* 기본 숨김 */
+        transform: translateY(40px);
+        transition: opacity 1s, transform 1s;
+      }
+
+      /* JS가 추가할 .visible 클래스 */
+      .story-content.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .story-content img {
+        width: 100%;
+        max-width: 700px;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+      }
+
+      /* --- 5. Menu (스티키 이미지) --- */
+      #menu {
+        padding-top: 10rem;
+        padding-bottom: 10rem;
+      }
+
+      #menu h2 {
+        text-align: center;
+        margin-bottom: 4rem;
+      }
+
+      .menu-container {
+        display: flex;
+        gap: 2rem; /* 이미지와 텍스트 사이 간격 */
+      }
+
+      /* 왼쪽: 스티키 이미지 영역 */
+      .menu-image-container {
+        flex: 1;
+        position: relative; /* JS에서 높이 계산을 위해 */
+      }
+
+      .menu-image-sticky-box {
+        position: sticky; /* 스티키 핵심 */
+        top: 150px; /* 네비게이션바 높이 + 여유공간 */
+        width: 100%;
+        height: 800px; /* 고정된 이미지 박스 높이 */
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .menu-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.5s ease-in-out;
+        position: absolute;
+        top: 0;
+        left: 0;
+        opacity: 0; /* 기본 숨김 */
+      }
+
+      /* 첫 번째 이미지만 기본으로 보이게 */
+      .menu-image.active {
+        opacity: 1;
+      }
+
+      /* 오른쪽: 스크롤 텍스트 영역 */
+      .menu-text-container {
+        flex: 1;
+      }
+
+      .menu-item {
+        padding-top: 2rem;
+        padding-bottom: 8rem; /* 메뉴 아이템 간의 간격 */
+        border-left: 3px solid var(--color-secondary);
+        padding-left: 2rem;
+        position: relative;
+        transition: opacity 0.3s;
+        opacity: 0.6;
+      }
+      .menu-item.active {
+        opacity: 1; /* 활성화된 메뉴 텍스트만 진하게 */
+        border-left-color: var(
+          --color-primary
+        ); /* 활성화 시 왼쪽 테두리 색상 변경 */
+      }
+      .menu-item h3 {
+        color: var(--color-primary);
+        font-size: 1.8rem;
+      }
+
+      /* --- 6. Location (위치) --- */
+      #location {
+        background-color: var(--color-white);
+        text-align: center;
+        border-top: 1px solid var(--color-secondary);
+        border-bottom: 1px solid var(--color-secondary);
+      }
+
+      #location h2 {
+        margin-bottom: 3rem;
+      }
+
+      .location-content {
+        display: flex;
+        gap: 2rem;
+        text-align: left;
+      }
+
+      .location-map {
+        flex: 2;
+      }
+
+      .location-map iframe {
+        width: 100%;
+        height: 400px;
+        border: 0;
+        border-radius: 8px;
+      }
+
+      .location-info {
+        flex: 1;
+        font-size: 1.1rem;
+      }
+
+      .location-info h4 {
+        color: var(--color-primary);
+        border-bottom: 2px solid var(--color-secondary);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .location-info p {
+        margin-bottom: 1rem;
+        line-height: 1.7;
+      }
+
+      /* --- 7. Instagram (서드파티 위젯) --- */
+      #instagram {
+        text-align: center;
+      }
+
+      #instagram h2 {
+        margin-bottom: 1rem;
+      }
+
+      #instagram p {
+        margin-bottom: 3rem;
+        font-size: 1.1rem;
+      }
+
+      .instagram-widget-container {
+        border: 1px solid var(--color-secondary);
+        border-radius: 8px;
+        overflow: hidden; /* 위젯의 모서리를 깔끔하게 */
+        padding: 1rem;
+        background: var(--color-white);
+      }
+
+      /* --- 8. Footer (하단 정보) --- */
+      footer {
+        text-align: center;
+        padding: 3rem 2rem;
+        background-color: var(--color-text);
+        color: var(--color-secondary);
+        font-size: 0.9rem;
+      }
+
+      footer p {
+        margin: 0.5rem 0;
+      }
+      /* --- 9. 반응형 (Responsive) --- */
+      @media (max-width: 768px) {
+        /* 전체 섹션 여백 조정 */
+        section {
+          padding: 4rem 1.5rem;
+        }
+
+        /* 웰컴 폰트 크기 조정 */
+        #welcome h1 {
+          font-size: 2.5rem;
+        }
+        #welcome p {
+          font-size: 1.1rem;
+          padding: 0 1rem;
+        }
+
+        h2 {
+          font-size: 1.8rem;
+        }
+
+        /* 네비게이션 (모바일) */
+        nav {
+          padding: 1rem;
+          justify-content: space-around; /* 항목 간격을 균등하게 */
+        }
+        nav a {
+          margin: 0 0.5rem;
+          font-size: 0.8rem;
+        }
+
+        /* * 1. Menu 섹션 (반응형 적용)
+     * - 데스크탑: 2단 (이미지 | 텍스트)
+     * - 모바일: 1단 (이미지 상단 고정, 텍스트 하단 스크롤)
+     */
+        .menu-container {
+          flex-direction: column; /* 세로로 쌓기 */
+          gap: 1.5rem;
+        }
+
+        .menu-image-sticky-box {
+          position: sticky; /* 모바일에서도 스티키 유지 */
+          top: 80px; /* 모바일 네비게이션 높이(약 60px) + 여유 20px */
+          height: 300px; /* 모바일 화면에 맞는 이미지 높이로 조정 */
+        }
+
+        .menu-text-container {
+          flex: none; /* flex: 1 값 해제 */
+        }
+
+        .menu-item {
+          padding-top: 1.5rem;
+          padding-bottom: 4rem; /* 메뉴 간 간격 조정 */
+        }
+
+        /* * 2. Location 섹션 (반응형 적용)
+     * - 데스크탑: 2단 (지도 | 정보)
+     * - 모바일: 1단 (지도 상단, 정보 하단)
+     */
+        .location-content {
+          flex-direction: column; /* 세로로 쌓기 */
+          gap: 2.5rem;
+        }
+
+        .location-map {
+          flex: none; /* flex: 2 값 해제 */
+        }
+
+        .location-map iframe {
+          height: 300px; /* 모바일 맵 높이 조정 */
+        }
+
+        .location-info {
+          flex: none; /* flex: 1 값 해제 */
+          text-align: left; /* 정렬은 왼쪽으로 유지 */
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="#welcome">Welcome</a>
+      <a href="#story">Story</a>
+      <a href="#menu">Menu</a>
+      <a href="#location">Location</a>
+      <a href="#instagram">Instagram</a>
+    </nav>
+
+    <section id="welcome">
+      <h1>카페, 우리 동네</h1>
+      <p>당신의 일상에 따뜻한 쉼표 하나.</p>
+    </section>
+
+    <section id="story">
+      <div class="container">
+        <div class="story-content">
+          <h2>우리의 이야기</h2>
+          <p>
+            이곳은 단순히 커피를 파는 곳이 아닙니다.<br />
+            매일 아침, 정성스럽게 콩을 볶는 소리와 함께 하루를 엽니다.
+          </p>
+        </div>
+
+        <div class="story-content">
+          <img
+            src="https://images.unsplash.com/photo-1581665334510-73054f4a85e2?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=669"
+            alt="정성스럽게 콩을 볶는 사진"
+          />
+        </div>
+
+        <div class="story-content">
+          <h3>정성이 담긴 한 잔</h3>
+          <p>
+            동네의 사랑방처럼, 누구나 편히 쉬어갈 수 있는 공간을 꿈꿨습니다.<br />
+            따뜻한 커피 한 잔에 오늘 하루의 위로를 담아냅니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu">
+      <h2>우리의 메뉴</h2>
+      <div class="menu-container">
+        <div class="menu-image-container">
+          <div class="menu-image-sticky-box">
+            <img
+              class="menu-image active"
+              id="menu-img-1"
+              src="https://plus.unsplash.com/premium_photo-1661370085023-16bf34456bbf?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=687"
+              alt="아메리카노"
+            />
+            <img
+              class="menu-image"
+              id="menu-img-2"
+              src="https://plus.unsplash.com/premium_photo-1673459683873-a8a47e1a5ab9?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=687"
+              alt="카페 라떼"
+            />
+            <img
+              class="menu-image"
+              id="menu-img-3"
+              src="https://images.unsplash.com/photo-1582188256883-f0836e0287e8?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=735"
+              alt="디저트"
+            />
+          </div>
+        </div>
+
+        <div class="menu-text-container">
+          <div class="menu-item" data-img-id="menu-img-1">
+            <h3>01. 동네 블렌드</h3>
+            <p>
+              매일 마셔도 질리지 않는 고소하고 밸런스 좋은 데일리 커피. 신선한
+              원두의 풍미를 느껴보세요.
+            </p>
+            <span>₩ 4,000</span>
+          </div>
+
+          <div class="menu-item" data-img-id="menu-img-2">
+            <h3>02. 수제 크림 라떼</h3>
+            <p>
+              오직 '우리 동네'에서만 맛볼 수 있는 시그니처 메뉴. 부드럽고 쫀쫀한
+              수제 크림이 입안을 감쌉니다.
+            </p>
+            <span>₩ 5,500</span>
+          </div>
+
+          <div class="menu-item" data-img-id="menu-img-3">
+            <h3>03. 오늘의 디저트</h3>
+            <p>
+              파티시에가 매일 아침 직접 굽는 오늘의 수제 디저트. 따뜻한 커피와
+              환상적인 궁합을 자랑합니다.
+            </p>
+            <span>₩ 6,000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="location">
+      <h2>오시는 길</h2>
+      <div class="location-content">
+        <div class="location-map">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3165.17478096263!2d126.9748301155944!3d37.504938979809405!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x357ca11c0f4df2a9%3A0x13c535c34a06d56!2z6rK97KO866CI!5e0!3m2!1sko!2skr!4v1678888888888!5m2!1sko!2skr"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+        <div class="location-info">
+          <h4>카페, 우리 동네</h4>
+          <p>
+            <strong>주소</strong><br />
+            서울시 OO구 OO로 123, 1층<br />
+            (OO역 2번 출구에서 5분 거리)
+          </p>
+          <p>
+            <strong>운영시간</strong><br />
+            매일 10:00 - 21:00<br />
+            (마지막 주문 20:30)
+          </p>
+          <p>
+            <strong>전화</strong><br />
+            02-1234-5678
+          </p>
+          <p>
+            <strong>기타</strong><br />
+            반려동물 동반 가능 / 주차 가능 (2대)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="instagram">
+      <h2>#카페우리동네</h2>
+      <p>인스타그램에서 우리의 최신 소식과 일상을 만나보세요.</p>
+
+      <div class="instagram-widget-container">
+        <script src="https://snapwidget.com/js/snapwidget.js"></script>
+        <iframe
+          src="https://snapwidget.com/embed/971350"
+          class="snapwidget-widget"
+          allowtransparency="true"
+          frameborder="0"
+          scrolling="no"
+          style="border: none; overflow: hidden; width: 100%; height: 300px"
+        >
+        </iframe>
+      </div>
+    </section>
+
+    <footer>
+      <p>카페, 우리 동네 | 대표: 홍길동 | 사업자번호: 123-45-67890</p>
+      <p>© 2025 Our Local Mood. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        /* --- 기능 1: 스크롤 스토리텔링 (Intersection Observer) --- */
+        // (이 부분은 이전 코드와 동일합니다)
+        const storyElements = document.querySelectorAll(".story-content");
+
+        const storyObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+              }
+            });
+          },
+          {
+            threshold: 0.3, // 30% 보였을 때 실행
+          }
+        );
+
+        storyElements.forEach((el) => storyObserver.observe(el));
+
+        /* --- 기능 2: 메뉴 섹션 자동 슬라이드 --- */
+        // (이전 스티키 이미지 JS 코드를 이 코드로 대체합니다)
+
+        const menuImages = document.querySelectorAll(".menu-image");
+        const menuItems = document.querySelectorAll(".menu-item");
+        let currentImageIndex = 0;
+        let slideInterval; // setInterval을 저장할 변수
+
+        // 이미지를 변경하는 함수
+        function showImage(index) {
+          // 모든 이미지와 메뉴 아이템에서 'active' 클래스 제거
+          menuImages.forEach((img) => img.classList.remove("active"));
+          menuItems.forEach((item) => item.classList.remove("active")); // 메뉴 텍스트도 비활성화 (선택 사항)
+
+          // 현재 인덱스의 이미지와 메뉴 아이템에 'active' 클래스 추가
+          menuImages[index].classList.add("active");
+
+          // CSS에서 .menu-item.active 스타일을 정의하면
+          // 현재 슬라이드에 해당하는 텍스트를 강조할 수도 있습니다.
+          menuItems[index].classList.add("active");
+
+          currentImageIndex = index;
+        }
+
+        // 다음 슬라이드로 넘어가는 함수
+        function nextImage() {
+          let nextIndex = (currentImageIndex + 1) % menuImages.length;
+          showImage(nextIndex);
+        }
+
+        // 자동 슬라이드 시작 함수
+        function startSlideShow() {
+          // 3초(3000ms)마다 nextImage 함수 실행
+          slideInterval = setInterval(nextImage, 3000);
+        }
+
+        // 자동 슬라이드 정지 함수 (마우스 호버 시 사용)
+        function stopSlideShow() {
+          clearInterval(slideInterval);
+        }
+
+        // 메뉴 섹션 전체(.menu-container)를 가져옵니다.
+        const menuContainer = document.querySelector(".menu-container");
+
+        // 마우스가 메뉴 섹션 위에 올라가면 슬라이드 정지
+        if (menuContainer) {
+          menuContainer.addEventListener("mouseenter", stopSlideShow);
+          // 마우스가 메뉴 섹션에서 벗어나면 슬라이드 다시 시작
+          menuContainer.addEventListener("mouseleave", startSlideShow);
+        }
+
+        // 페이지 로드 시 첫 번째 이미지 표시 및 자동 슬라이드 시작
+        showImage(0);
+        startSlideShow();
+
+        // (참고) 텍스트 메뉴 아이템 클릭 시 해당 이미지 표시 (선택 사항)
+        // 사용자가 특정 메뉴 텍스트를 클릭하면 자동 슬라이드를 멈추고 해당 이미지를 보여줍니다.
+        menuItems.forEach((item, index) => {
+          item.addEventListener("click", () => {
+            stopSlideShow(); // 자동 슬라이드 정지
+            showImage(index); // 클릭한 메뉴의 이미지 표시
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
